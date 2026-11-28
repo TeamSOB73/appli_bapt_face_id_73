@@ -19,15 +19,43 @@ body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height
 .rang{display:flex;gap:16px;margin-top:16px}
 #num{font-size:2.4rem;letter-spacing:2px;word-break:break-all;text-align:center;margin:20px 0}
 #cam.vu{width:100%;height:auto;aspect-ratio:16/9;opacity:1;z-index:10;background:#000}
-#resultat.debug{padding-top:calc(56.25vw + 12px)}
+#resultat{position:fixed;top:0;left:0;right:0;z-index:30;background:#111}
+#reglages{justify-content:flex-start;padding-top:40px;overflow-y:auto}
+#reglages.debug{padding-top:calc(56.25vw + 12px)}
+#cible,#gardes{font-size:1.6rem;width:80%;max-width:320px;padding:10px;border-radius:10px;border:1px solid #444;background:#1c1c1c;color:#fff;text-align:center;-webkit-user-select:text;user-select:text}
+.aide{color:#888;font-size:.9rem;text-align:center;max-width:320px;margin:10px 0}
+#k0{touch-action:none}
 #dbg{display:none;color:#8c8;font-size:.8rem;text-align:center;word-break:break-all;margin-bottom:8px}
-#resultat.debug #dbg{display:block}
+#reglages.debug #dbg{display:block}
 #mots{text-align:center;margin-bottom:16px;max-height:40vh;overflow-y:auto}
 #mots .exact{font-size:2rem;line-height:1.5}
 #mots .autre{font-size:1.1rem;color:#999;margin-top:8px}
 #hist{color:#aaa;font-size:1.1rem;text-align:center;line-height:1.7;margin-bottom:20px}
 .bouton{padding:14px 22px;border-radius:12px;border:0;background:#2b2b2b;color:#fff;font-size:1.1rem;margin:6px}
 #msg{color:#e88;margin-top:12px;text-align:center}
+
+/* ===== Faux clavier d'appel (style Téléphone de Google, mode sombre) ===== */
+#clavier{padding:0;justify-content:flex-end;align-items:stretch;background:#1b1c21;font-family:"Google Sans",Roboto,system-ui,sans-serif;color:#e3e2e9}
+#actions{flex:1;display:flex;flex-direction:column;gap:30px;padding:44px 28px 0;visibility:hidden}
+#actions .act{display:flex;align-items:center;gap:30px;color:#c3c8f5;font-size:1.12rem}
+#actions svg{flex:none}
+#bas{background:#202126;border-radius:28px 28px 0 0;padding:0 6px 14px}
+#panneau{display:flex;align-items:center;height:clamp(64px,10dvh,92px)}
+#menu{width:34px;display:flex;justify-content:center;color:#c4c6d0}
+#aff{flex:1;text-align:center;font-size:2.6rem;margin:0;min-height:0;letter-spacing:0;font-weight:400;color:#e3e2e9;white-space:nowrap;overflow:hidden}
+#eff{width:44px;height:44px;border:0;background:none;color:#c4c6d0;display:flex;align-items:center;justify-content:center;visibility:hidden}
+#grille{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 4px}
+.key{height:clamp(52px,8.3dvh,82px);border:0;border-radius:999px;background:#0e0f12;color:#e3e2e9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;padding:0}
+.key:active{background:#24262c}
+.key .n{font-size:2rem;line-height:1.05}
+.key .l{font-size:.78rem;color:#c4c6d0;letter-spacing:.04em;height:.9rem;line-height:.9rem;display:flex;align-items:center}
+#appel{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 0;width:170px;height:54px;border:0;border-radius:999px;background:#74bb7f;color:#0b2a12;font-size:1.12rem;font-family:inherit}
+#appel:active{background:#62a56d}
+#nav{display:flex;background:#1b1c21;padding:10px 0 12px}
+#nav .it{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;color:#c4c6d0}
+#nav .ic{width:62px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+#nav .on .ic{background:#3a4057;color:#e3e2e9}
+#nav .on{color:#e3e2e9;font-weight:600}
 </style>
 </head>
 <body>
@@ -38,17 +66,31 @@ body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height
 <!-- Écran 0 : démarrage -->
 <div class="ecran on" id="accueil">
   <button class="bouton" id="go">Ouvrir le clavier</button>
+  <button class="bouton" id="params">Paramètres</button>
   <div id="msg"></div>
 </div>
 
 <!-- Écran 1 : faux clavier d'appel -->
 <div class="ecran" id="clavier">
-  <div id="aff"></div>
-  <div id="grille"></div>
-  <div class="rang">
-    <button class="touche" id="appel">📞</button>
-    <button class="touche" id="eff">⌫</button>
+  <div id="actions">
+    <div class="act"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/><path d="M19 7v6M16 10h6"/></svg><span>Créer un contact</span></div>
+    <div class="act"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/><path d="M19 7v6M16 10h6"/></svg><span>Ajouter à un contact</span></div>
+    <div class="act"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4h13c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5H9l-4.5 4V16H5.5C4.7 16 4 15.3 4 14.5z"/></svg><span>Envoyer un message</span></div>
   </div>
+  <div id="bas">
+    <div id="panneau">
+      <span id="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>
+      <div id="aff"></div>
+      <button id="eff" aria-label="Effacer"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 5H9L2 12l7 7h13z"/><path d="M13 9l6 6M19 9l-6 6"/></svg></button>
+    </div>
+    <div id="grille"></div>
+    <button id="appel"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1C10.6 21 3 13.4 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1l-2.2 2.2z"/></svg><span>Appeler</span></button>
+  </div>
+  <nav id="nav">
+    <div class="it"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-4.5v-6h-4v6H5.5v-9H3z"/></svg></div>Accueil</div>
+    <div class="it on"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="18" cy="5" r="1.9"/><circle cx="6" cy="10" r="1.9"/><circle cx="12" cy="10" r="1.9"/><circle cx="18" cy="10" r="1.9"/><circle cx="6" cy="15" r="1.9"/><circle cx="12" cy="15" r="1.9"/><circle cx="18" cy="15" r="1.9"/><circle cx="12" cy="20" r="1.9"/></svg></div>Clavier</div>
+    <div class="it"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.5" cy="11" r="3.5"/><circle cx="17.5" cy="11" r="3.5"/><path d="M6.5 14.5h11"/></svg></div>Messagerie vocale</div>
+  </nav>
 </div>
 
 <!-- Écran 2 : résultat -->
@@ -57,10 +99,22 @@ body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height
   <div id="num">—</div>
   <div id="mots"></div>
   <div id="hist"></div>
+</div>
+
+<!-- Écran paramètres -->
+<div class="ecran" id="reglages">
   <div id="dbg"></div>
-  <button class="bouton" id="retour">Retour</button>
-  <button class="bouton" id="vue">Voir la caméra</button>
+  <h2 style="margin:0 0 14px">Paramètres</h2>
+  <label for="cible" style="color:#aaa;margin-bottom:8px">Nombre à obtenir (ex. 281126)</label>
+  <input id="cible" type="tel" inputmode="numeric" autocomplete="off" placeholder="aucun">
+  <div class="aide">Après la lecture, ton clavier affichera : nombre du tiers + ce nombre. Laisse vide pour désactiver.</div>
+  <label for="gardes" style="color:#aaa;margin:10px 0 8px">Premiers chiffres à conserver</label>
+  <input id="gardes" type="tel" inputmode="numeric" autocomplete="off" placeholder="0">
+  <div class="aide">Tes zéros de début sont toujours conservés, sans effet sur le résultat. Pour garder d'autres chiffres, indique combien : la soustraction donnera alors ces chiffres suivis de la date (ex. 6281126 si tu gardes « 06 »).</div>
+  <button class="bouton" id="datej">Utiliser la date du jour</button>
+  <button class="bouton" id="test">Tester la caméra</button>
   <button class="bouton" id="raz">Effacer les lectures</button>
+  <button class="bouton" id="okparams">Enregistrer et retour</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
@@ -75,31 +129,65 @@ function montrer(id){
 }
 
 /* ---------- Faux clavier ---------- */
+const LETTRES = {2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'};
+const ICONE_VM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6.5" cy="11" r="3.5"/><circle cx="17.5" cy="11" r="3.5"/><path d="M6.5 14.5h11"/></svg>';
 ['1','2','3','4','5','6','7','8','9','*','0','#'].forEach(c => {
   const b = document.createElement('button');
-  b.className = 'touche'; b.textContent = c;
+  b.className = 'key';
+  const sous = c === '1' ? ICONE_VM : c === '0' ? '+' : (LETTRES[c] || '');
+  b.innerHTML = '<span class="n">' + c + '</span><span class="l">' + sous + '</span>';
   if (c === '0') b.id = 'k0';
   else b.onclick = () => ajouter(c);
   $('grille').appendChild(b);
 });
-function ajouter(c){ saisie += c; $('aff').textContent = saisie; }
-$('eff').onclick = () => { saisie = saisie.slice(0,-1); $('aff').textContent = saisie; };
-$('appel').onclick = () => { if (navigator.vibrate) navigator.vibrate(30); };
+function rafraichir(){
+  const n = saisie.length;
+  $('aff').textContent = saisie;
+  $('aff').style.fontSize = n > 15 ? '1.5rem' : n > 11 ? '2rem' : '2.6rem';
+  $('actions').style.visibility = n ? 'visible' : 'hidden';
+  $('eff').style.visibility = n ? 'visible' : 'hidden';
+}
+function ajouter(c){ saisie += c; rafraichir(); }
+$('eff').onclick = () => { saisie = saisie.slice(0, -1); rafraichir(); };
+let minEff;   // appui long sur effacer : tout effacer, comme sur un vrai clavier
+$('eff').addEventListener('pointerdown', () => { minEff = setTimeout(() => { saisie = ''; rafraichir(); }, 600); });
+['pointerup','pointerleave','pointercancel'].forEach(ev => $('eff').addEventListener(ev, () => clearTimeout(minEff)));
+rafraichir();
 
-/* Appui long sur le 0 -> écran résultat */
-let minuteur, longAppui = false;
+/* Appui long sur le 0 : coup d'oeil sur le résultat tant que le doigt reste posé */
+let minuteur, longAppui = false, montre = false;
 const k0 = $('k0');
-k0.addEventListener('pointerdown', () => {
+function fermerApercu(){
+  clearTimeout(minuteur);
+  if (montre){ montre = false; $('resultat').classList.remove('on'); }
+}
+function appliquerCible(){
+  if (!cible || !stable) return;
+  const b = stable.replace(/\D/g, '');
+  if (!b) return;
+  try {
+    const x = (BigInt(b) + BigInt(cible)).toString();          // nombre du tiers + date
+    const zeros = saisie.match(/^0*/)[0].length;               // zéros de début : gratuits
+    const garder = Math.min(saisie.length, Math.max(gardes, zeros));
+    const debut = saisie.slice(0, garder);                     // chiffres conservés
+    saisie = debut + x;                                        // la fin est recalculée
+    rafraichir();
+  } catch (e) {}
+}
+k0.addEventListener('pointerdown', e => {
   longAppui = false;
+  try { k0.setPointerCapture(e.pointerId); } catch (_) {}
   minuteur = setTimeout(() => {
-    longAppui = true;
-    maj(); montrer('resultat');
+    longAppui = true; montre = true;
+    maj(); appliquerCible();
+    $('resultat').classList.add('on');
   }, 700);
 });
-['pointerup','pointerleave','pointercancel'].forEach(ev =>
-  k0.addEventListener(ev, () => clearTimeout(minuteur)));
+['pointerup','pointercancel'].forEach(ev => k0.addEventListener(ev, fermerApercu));
+document.addEventListener('pointerup', fermerApercu);
+document.addEventListener('touchend', fermerApercu);
 k0.addEventListener('click', () => {
-  if (longAppui) { longAppui = false; return; }
+  if (longAppui){ longAppui = false; return; }
   ajouter('0');
 });
 k0.addEventListener('contextmenu', e => e.preventDefault());
@@ -132,7 +220,7 @@ maison appartement porte fenêtre mur toit escalier cuisine chambre salon salle 
 stylo crayon papier cahier livre journal lettre carte enveloppe ciseaux colle gomme règle sac valise parapluie montre horloge lunettes chapeau chaussure chaussette pantalon chemise robe jupe manteau veste pull écharpe gant ceinture bague collier bracelet téléphone ordinateur écran clavier télévision radio caméra appareil ballon poupée jouet puzzle cadeau fête noël vacances voyage
 pain fromage lait beurre oeuf gâteau chocolat bonbon pomme poire banane orange citron fraise cerise raisin pêche abricot melon ananas tomate carotte salade soupe viande poulet jambon saucisse riz pâtes pizza frites crêpe tarte café thé jus sucre sel poivre miel confiture yaourt croissant baguette champagne vin bière whisky couteau fourchette cuillère assiette verre tasse bouteille casserole poêle four
 tête visage oeil yeux nez bouche oreille dent langue main doigt bras jambe pied genou coeur dos ventre cheveux peau
-homme femme enfant bébé garçon fille mère père frère soeur avenir oncle tante cousin ami voisin docteur médecin infirmier professeur maître élève boulanger boucher facteur pompier policier soldat pilote chauffeur cuisinier avocat juge roi reine prince princesse chevalier pirate magicien sorcier fantôme clown artiste peintre chanteur acteur
+homme femme enfant bébé garçon fille mère père frère soeur oncle tante cousin ami voisin docteur médecin infirmier professeur maître élève boulanger boucher facteur pompier policier soldat pilote chauffeur cuisinier avocat juge roi reine prince princesse chevalier pirate magicien sorcier fantôme clown artiste peintre chanteur acteur
 ville village pays rue route pont gare aéroport port hôpital école église château musée théâtre cinéma magasin marché banque hôtel restaurant stade voiture camion moto vélo bateau avion train bus métro fusée
 amour joie rire peur colère tristesse bonheur chance rêve secret mystère magie idée mémoire temps jour nuit matin soir semaine mois année heure minute argent liberté paix guerre vie mort santé musique chanson danse jeu sport football tennis rugby natation course ski skis
 rouge bleu vert jaune noir blanc gris violet marron zéro deux trois quatre cinq six sept huit neuf dix onze douze vingt cent mille
@@ -192,22 +280,11 @@ function suggerer(lu, map = parCode){
   res.debut = res.debut.slice(0, 8);
   return res;
 }
-$('retour').onclick = () => {
-  longAppui = false;
-  $('cam').classList.remove('vu'); $('resultat').classList.remove('debug'); $('vue').textContent = 'Voir la caméra';
-  montrer('clavier');
-};
-$('vue').onclick = () => {
-  const on = !$('cam').classList.contains('vu');
-  $('cam').classList.toggle('vu', on);
-  $('resultat').classList.toggle('debug', on);
-  $('vue').textContent = on ? 'Masquer la caméra' : 'Voir la caméra';
-};
-$('raz').onclick = () => { stable = ''; dernier = ''; historique = []; maj(); };
 
 /* ---------- Caméra + OCR ---------- */
-$('go').onclick = async () => {
-  $('msg').textContent = '';
+let camPrete = false;
+async function lancer(){
+  if (camPrete) return true;
   try {
     const flux = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: {ideal:1920}, height: {ideal:1080} },
@@ -217,11 +294,45 @@ $('go').onclick = async () => {
     await video.play();
   } catch (e) {
     $('msg').textContent = 'Caméra indisponible : ' + e.message;
-    return;
+    $('dbg').textContent = 'Caméra indisponible : ' + e.message;
+    return false;
   }
   try { await navigator.wakeLock.request('screen'); } catch (e) {}
-  montrer('clavier');
+  camPrete = true;
   demarrerOCR();
+  return true;
+}
+$('go').onclick = async () => {
+  $('msg').textContent = '';
+  if (await lancer()) montrer('clavier');
+};
+
+/* ---------- Paramètres ---------- */
+let cible = '', gardes = 0;
+try { cible = (localStorage.getItem('cible') || '').replace(/\D/g, ''); gardes = parseInt(localStorage.getItem('gardes'), 10) || 0; } catch (e) {}
+function fermerTest(){
+  $('cam').classList.remove('vu'); $('reglages').classList.remove('debug');
+  $('test').textContent = 'Tester la caméra';
+}
+$('params').onclick = () => { $('cible').value = cible; $('gardes').value = gardes || ''; montrer('reglages'); };
+$('datej').onclick = () => {
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  $('cible').value = z(d.getDate()) + z(d.getMonth() + 1) + z(d.getFullYear() % 100);
+};
+$('test').onclick = async () => {
+  if ($('cam').classList.contains('vu')){ fermerTest(); return; }
+  if (!(await lancer())) return;
+  $('cam').classList.add('vu'); $('reglages').classList.add('debug');
+  $('test').textContent = 'Masquer la caméra';
+  majDebug();
+};
+$('raz').onclick = () => { stable = ''; dernier = ''; historique = []; maj(); };
+$('okparams').onclick = () => {
+  cible = $('cible').value.replace(/\D/g, '');
+  gardes = parseInt($('gardes').value, 10) || 0;
+  try { localStorage.setItem('cible', cible); localStorage.setItem('gardes', gardes); } catch (e) {}
+  fermerTest();
+  montrer('accueil');
 };
 
 async function demarrerOCR(){
@@ -278,7 +389,7 @@ async function boucle(){
         if (traiter(data)) rates = 0;
         else if (++rates >= 2){ rates = 0; cfg = (cfg + 1) % CONFIGS.length; }
       } catch (e) {}
-      if ($('resultat').classList.contains('on')) majDebug();
+      if ($('reglages').classList.contains('on')) majDebug();
     } else {
       await new Promise(r => setTimeout(r, 300));
     }
