@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clavier</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height:100dvh;overflow:hidden}
+.ecran{display:none;flex-direction:column;height:100dvh;padding:16px;align-items:center;justify-content:center}
+.ecran.on{display:flex}
+#cam{position:fixed;top:0;left:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#cv{display:none}
+#aff{font-size:2.2rem;min-height:3rem;letter-spacing:2px;margin-bottom:24px;text-align:center;word-break:break-all}
+#grille{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
+.touche{width:76px;height:76px;border-radius:50%;border:0;background:#2b2b2b;color:#fff;font-size:1.9rem}
+.touche:active{background:#444}
+#appel{background:#2ecc71}
+.rang{display:flex;gap:16px;margin-top:16px}
+#num{font-size:2.4rem;letter-spacing:2px;word-break:break-all;text-align:center;margin:20px 0}
+#mots{text-align:center;margin-bottom:16px;max-height:40vh;overflow-y:auto}
+#mots .exact{font-size:2rem;line-height:1.5}
+#mots .autre{font-size:1.1rem;color:#999;margin-top:8px}
+#hist{color:#aaa;font-size:1.1rem;text-align:center;line-height:1.7;margin-bottom:20px}
+.bouton{padding:14px 22px;border-radius:12px;border:0;background:#2b2b2b;color:#fff;font-size:1.1rem;margin:6px}
+#msg{color:#e88;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+
+<video id="cam" playsinline muted></video>
+<canvas id="cv"></canvas>
+
+<!-- Écran 0 : démarrage -->
+<div class="ecran on" id="accueil">
+  <button class="bouton" id="go">Ouvrir le clavier</button>
+  <div id="msg"></div>
+</div>
+
+<!-- Écran 1 : faux clavier d'appel -->
+<div class="ecran" id="clavier">
+  <div id="aff"></div>
+  <div id="grille"></div>
+  <div class="rang">
+    <button class="touche" id="appel">📞</button>
+    <button class="touche" id="eff">⌫</button>
+  </div>
+</div>
+
+<!-- Écran 2 : résultat -->
+<div class="ecran" id="resultat">
+  <div style="color:#aaa">Numéro lu</div>
+  <div id="num">—</div>
+  <div id="mots"></div>
+  <div id="hist"></div>
+  <button class="bouton" id="retour">Retour</button>
+  <button class="bouton" id="raz">Effacer les lectures</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const video = $('cam'), cv = $('cv'), ctx = cv.getContext('2d', {willReadFrequently:true});
+let saisie = '', worker = null, actif = false;
+let dernier = '', stable = '', historique = [];
+
+function montrer(id){
+  document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('on', e.id === id));
+}
+
+/* ---------- Faux clavier ---------- */
+['1','2','3','4','5','6','7','8','9','*','0','#'].forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'touche'; b.textContent = c;
+  if (c === '0') b.id = 'k0';
+  else b.onclick = () => ajouter(c);
+  $('grille').appendChild(b);
+});
+function ajouter(c){ saisie += c; $('aff').textContent = saisie; }
+$('eff').onclick = () => { saisie = saisie.slice(0,-1); $('aff').textContent = saisie; };
+$('appel').onclick = () => { if (navigator.vibrate) navigator.vibrate(30); };
+
+/* Appui long sur le 0 -> écran résultat */
+let minuteur, longAppui = false;
+const k0 = $('k0');
+k0.addEventListener('pointerdown', () => {
+  longAppui = false;
+  minuteur = setTimeout(() => {
+    longAppui = true;
+    maj(); montrer('resultat');
+  }, 700);
+});
+['pointerup','pointerleave','pointercancel'].forEach(ev =>
+  k0.addEventListener(ev, () => clearTimeout(minuteur)));
+k0.addEventListener('click', () => {
+  if (longAppui) { longAppui = false; return; }
+  ajouter('0');
+});
+k0.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- Écran résultat ---------- */
+function maj(){
+  $('num').textContent = stable || 'Aucune lecture';
+  $('hist').innerHTML = historique.slice().reverse().slice(1).join('<br>');
+  let h = '';
+  if (stable){
+    const p = suggerer(stable, parPers), s = suggerer(stable);
+    if (p.exact.length) h += '<div class="exact">👤 ' + p.exact.slice(0, 6).join('<br>👤 ') + '</div>';
+    if (s.exact.length) h += '<div class="exact">' + s.exact.slice(0, 10).join('<br>') + '</div>';
+    if (!p.exact.length && !s.exact.length) h += '<div class="autre">Aucune correspondance exacte</div>';
+    const pro = p.proche.concat(s.proche).slice(0, 8);
+    if (pro.length) h += '<div class="autre">Si un chiffre est mal lu :<br>' + pro.join(', ') + '</div>';
+    const deb = p.debut.concat(s.debut).slice(0, 8);
+    if (deb.length) h += '<div class="autre">Si ce n\'est pas fini :<br>' + deb.join(', ') + '</div>';
+  }
+  $('mots').innerHTML = h;
+}
+
+/* ---------- Dictionnaire T9 ---------- */
+// Mots courants + personnalités (code personnalité = initiale du prénom, 0 = espace, nom).
+// Pour élargir, ajoute des fichiers "mots.txt" et "personnes.txt"
+// (mots : un par ligne ; personnes : "Prénom Nom" une par ligne) à côté de clavier.html.
+const MOTS_BASE = `arbre fleur rose herbe feuille forêt jardin montagne rivière fleuve lac mer océan plage sable île volcan désert colline vallée rocher pierre soleil lune étoile ciel nuage pluie neige vent orage tempête brouillard glace feu terre eau air
+chien chat cheval vache mouton cochon poule coq canard oie lapin souris rat oiseau poisson requin baleine dauphin tigre lion éléphant girafe singe serpent crocodile abeille papillon fourmi araignée tortue grenouille loup renard ours cerf sanglier écureuil hérisson chèvre âne pigeon aigle hibou perroquet pingouin kangourou zèbre panda chameau escargot mouche moustique coccinelle
+maison appartement porte fenêtre mur toit escalier cuisine chambre salon salle bain lit canapé fauteuil chaise table armoire lampe miroir tapis rideau clé clef serrure balcon cave grenier garage cheminée
+stylo crayon papier cahier livre journal lettre carte enveloppe ciseaux colle gomme règle sac valise parapluie montre horloge lunettes chapeau chaussure chaussette pantalon chemise robe jupe manteau veste pull écharpe gant ceinture bague collier bracelet téléphone ordinateur écran clavier télévision radio caméra appareil ballon poupée jouet puzzle cadeau fête noël vacances voyage
+pain fromage lait beurre oeuf gâteau chocolat bonbon pomme poire banane orange citron fraise cerise raisin pêche abricot melon ananas tomate carotte salade soupe viande poulet jambon saucisse riz pâtes pizza frites crêpe tarte café thé jus sucre sel poivre miel confiture yaourt croissant baguette champagne vin bière whisky couteau fourchette cuillère assiette verre tasse bouteille casserole poêle four
+tête visage oeil yeux nez bouche oreille dent langue main doigt bras jambe pied genou coeur dos ventre cheveux peau
+homme femme enfant bébé garçon fille mère père frère soeur oncle tante cousin ami voisin docteur médecin infirmier professeur maître élève boulanger boucher facteur pompier policier soldat pilote chauffeur cuisinier avocat juge roi reine prince princesse chevalier pirate magicien sorcier fantôme clown artiste peintre chanteur acteur
+ville village pays rue route pont gare aéroport port hôpital école église château musée théâtre cinéma magasin marché banque hôtel restaurant stade voiture camion moto vélo bateau avion train bus métro fusée
+amour joie rire peur colère tristesse bonheur chance rêve secret mystère magie idée mémoire temps jour nuit matin soir semaine mois année heure minute argent liberté paix guerre vie mort santé musique chanson danse jeu sport football tennis rugby natation course ski skis
+rouge bleu vert jaune noir blanc gris violet marron zéro deux trois quatre cinq six sept huit neuf dix onze douze vingt cent mille
+france paris lyon marseille toulouse nice nantes bordeaux lille strasbourg grenoble annecy chambéry savoie espagne italie allemagne angleterre suisse belgique portugal canada japon chine brésil amérique afrique europe asie londres rome madrid berlin tokyo
+carte cartes pique carreau trèfle valet dame joker dé pièce billet baguette`;
+const PERSONNES = `Johnny Hallyday; Édith Piaf; Charles Aznavour; Jacques Brel; Georges Brassens; Serge Gainsbourg; Claude François; Michel Sardou; Jean-Jacques Goldman; Francis Cabrel; Renaud Séchan; Mylène Farmer; Céline Dion; Patrick Bruel; Julien Clerc; Michel Polnareff; Alain Souchon; Laurent Voulzy; Vanessa Paradis; Christophe Maé; Florent Pagny; Aya Nakamura; Yves Montand; Joe Dassin; Mireille Mathieu; Eddy Mitchell; Daniel Balavoine; Jean Ferrat; Léo Ferré; Boris Vian; Maurice Chevalier; Tino Rossi; Louis Armstrong; Elvis Presley; Michael Jackson; Freddie Mercury; John Lennon; Paul McCartney; Ringo Starr; George Harrison; Mick Jagger; David Bowie; Elton John; Bob Marley; Bob Dylan; Taylor Swift; Lady Gaga; Justin Bieber; Beyoncé Knowles; Ed Sheeran; Adele Adkins; Whitney Houston; Frank Sinatra; Ray Charles; Stevie Wonder; Phil Collins; Eric Clapton; Jimi Hendrix; Kurt Cobain; Amy Winehouse; Bruce Springsteen; Dua Lipa; Harry Styles; Ariana Grande; Britney Spears; Shakira Mebarak; Bruno Mars; Katy Perry
+Jean Dujardin; Omar Sy; Gérard Depardieu; Jean Reno; Jean-Paul Belmondo; Alain Delon; Louis de Funès; Catherine Deneuve; Brigitte Bardot; Marion Cotillard; Audrey Tautou; Sophie Marceau; Isabelle Adjani; Juliette Binoche; Vincent Cassel; Romain Duris; Guillaume Canet; Dany Boon; Kad Merad; Christian Clavier; Gérard Jugnot; Michel Blanc; Thierry Lhermitte; Jean Gabin; Jean Marais; Lino Ventura; Jacques Tati; Pierre Richard; Jean Rochefort; Daniel Auteuil; Fabrice Luchini; Vincent Lindon; Mathieu Kassovitz; Léa Seydoux; Eva Green; Emmanuelle Béart; Isabelle Huppert; Monica Bellucci; Mélanie Laurent; Charlotte Gainsbourg; Virginie Efira; Pierre Niney; Gad Elmaleh; Jamel Debbouze; Franck Dubosc; Elie Semoun; Muriel Robin; Florence Foresti; Laurent Gerra; Michel Colucci; Guy Bedos; Pierre Desproges; Raymond Devos; Jean-Marie Bigard; Kev Adams; Mimie Mathy
+Tom Cruise; Brad Pitt; Angelina Jolie; Johnny Depp; Leonardo DiCaprio; Will Smith; Tom Hanks; Robert De Niro; Al Pacino; Morgan Freeman; Clint Eastwood; Harrison Ford; Arnold Schwarzenegger; Sylvester Stallone; Bruce Willis; Keanu Reeves; Jim Carrey; Robin Williams; Marilyn Monroe; Audrey Hepburn; Charlie Chaplin; Jack Nicholson; Scarlett Johansson; Jennifer Lawrence; Julia Roberts; Meryl Streep; Nicole Kidman; Emma Watson; Daniel Radcliffe; Robert Pattinson; Margot Robbie; Ryan Gosling; Robert Downey; Chris Hemsworth; Sean Connery; Daniel Craig; Roger Moore; Jackie Chan; Bruce Lee; Jason Statham; Vin Diesel; Dwayne Johnson; Mel Gibson; Denzel Washington; Anthony Hopkins; Hugh Jackman; Natalie Portman; Jennifer Aniston; Sandra Bullock; Kate Winslet
+Zinédine Zidane; Kylian Mbappé; Antoine Griezmann; Michel Platini; Thierry Henry; Lionel Messi; Cristiano Ronaldo; Neymar Junior; Diego Maradona; Karim Benzema; Paul Pogba; Didier Deschamps; Eric Cantona; Raphaël Varane; Teddy Riner; Tony Parker; Rafael Nadal; Roger Federer; Novak Djokovic; Yannick Noah; Serena Williams; Usain Bolt; Michael Jordan; LeBron James; Kobe Bryant; Muhammad Ali; Mike Tyson; Tiger Woods; Michael Schumacher; Lewis Hamilton; Ayrton Senna; Alain Prost; Sébastien Loeb; Sébastien Ogier; Marie-José Pérec; Laure Manaudou; Florent Manaudou; Martin Fourcade; Jean-Claude Killy; Marielle Goitschel; Tessa Worley; Alexis Pinturault; Clarisse Agbegnenou; Léon Marchand; Antoine Dupont; Romain Ntamack; Bernard Hinault; Eddy Merckx; Tadej Pogacar; Jonas Vingegaard; Raymond Poulidor; Laurent Fignon; Julian Alaphilippe; Thibaut Pinot; Victor Wembanyama; Rudy Gobert; Nikola Jokic; Stephen Curry
+Napoléon Bonaparte; Charles de Gaulle; François Mitterrand; Jacques Chirac; Nicolas Sarkozy; François Hollande; Emmanuel Macron; Barack Obama; Donald Trump; Joe Biden; John Kennedy; Abraham Lincoln; Winston Churchill; Angela Merkel; Nelson Mandela; Martin Luther King; Mahatma Gandhi; Jules César; Christophe Colomb; Jeanne d'Arc; Louis Pasteur; Marie Curie; Albert Einstein; Isaac Newton; Galileo Galilei; Léonard de Vinci; Stephen Hawking; Nikola Tesla; Thomas Edison; Steve Jobs; Bill Gates; Elon Musk; Mark Zuckerberg; Jeff Bezos; Walt Disney
+Victor Hugo; Alexandre Dumas; Jules Verne; Émile Zola; Marcel Proust; Albert Camus; Antoine de Saint-Exupéry; Jean-Paul Sartre; Simone de Beauvoir; Honoré de Balzac; Charles Baudelaire; Guy de Maupassant; Jean de La Fontaine; Pablo Picasso; Claude Monet; Vincent van Gogh; Salvador Dali; Auguste Rodin; Paul Cézanne; Wolfgang Mozart; Ludwig Beethoven; Johann Bach; Frédéric Chopin; Claude Debussy; Maurice Ravel
+Jean-Pierre Foucault; Michel Drucker; Patrick Sébastien; Cyril Hanouna; Stéphane Bern; Karine Le Marchand; Laurent Ruquier; Thierry Ardisson; Pierre Bellemare; Jacques Martin; Bernard Pivot; Jean-Luc Reichmann; Denis Brogniart; Jean-Pierre Pernaut; Patrick Poivre d'Arvor; Claire Chazal
+Harry Houdini; David Copperfield; Eric Antoine; Derren Brown; David Blaine; Uri Geller; Yann Frisch; Dani Lary; Jean Robert-Houdin; Dai Vernon; Juan Tamariz; Penn Jillette; Criss Angel`;
+let parCode = {}, parPers = {};
+function codeT9(mot){
+  const m = {a:2,b:2,c:2,d:3,e:3,f:3,g:4,h:4,i:4,j:5,k:5,l:5,m:6,n:6,o:6,p:7,q:7,r:7,s:7,t:8,u:8,v:8,w:9,x:9,y:9,z:9};
+  const propre = mot.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+  return propre.length ? [...propre].map(l => m[l]).join('') : '';
+}
+function ajouterMots(texte){
+  for (const brut of texte.split(/\s+/)){
+    const c = codeT9(brut);
+    if (c.length < 3) continue;
+    (parCode[c] = parCode[c] || []);
+    if (!parCode[c].includes(brut)) parCode[c].push(brut);
+  }
+}
+ajouterMots(MOTS_BASE);
+function codeT9sp(t){ return t.split(' ').map(codeT9).filter(Boolean).join('0'); }
+function ajouterPersonnes(texte){
+  for (const brut of texte.split(/[;\n]+/)){
+    const p = brut.trim().replace(/\s+/g, ' ');
+    const i = p.indexOf(' ');
+    if (i < 1) continue;
+    const ini = codeT9(p[0]), nom = p.slice(i + 1);
+    if (!ini || !codeT9(nom)) continue;
+    for (const c of new Set([ini + '0' + codeT9(nom), ini + '0' + codeT9sp(nom)])){
+      (parPers[c] = parPers[c] || []);
+      if (!parPers[c].includes(p)) parPers[c].push(p);
+    }
+  }
+}
+ajouterPersonnes(PERSONNES);
+fetch('mots.txt').then(r => r.ok ? r.text() : '').then(t => { if (t) ajouterMots(t); }).catch(() => {});
+fetch('personnes.txt').then(r => r.ok ? r.text() : '').then(t => { if (t) ajouterPersonnes(t); }).catch(() => {});
+
+function diff(a, b){ let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; }
+function suggerer(lu, map = parCode){
+  const c = lu.replace(/\D/g, '');
+  const res = { exact: map[c] || [], debut: [], proche: [] };
+  for (const k in map){
+    if (k === c) continue;
+    if (k.length === c.length && diff(k, c) === 1) res.proche.push(...map[k]);
+    else if (k.length > c.length && k.startsWith(c)) res.debut.push(...map[k]);
+  }
+  res.proche = res.proche.slice(0, 8);
+  res.debut = res.debut.slice(0, 8);
+  return res;
+}
+$('retour').onclick = () => { longAppui = false; montrer('clavier'); };
+$('raz').onclick = () => { stable = ''; dernier = ''; historique = []; maj(); };
+
+/* ---------- Caméra + OCR ---------- */
+$('go').onclick = async () => {
+  $('msg').textContent = '';
+  try {
+    const flux = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: {ideal:1280}, height: {ideal:720} },
+      audio: false
+    });
+    video.srcObject = flux;
+    await video.play();
+  } catch (e) {
+    $('msg').textContent = 'Caméra indisponible : ' + e.message;
+    return;
+  }
+  try { await navigator.wakeLock.request('screen'); } catch (e) {}
+  montrer('clavier');
+  demarrerOCR();
+};
+
+async function demarrerOCR(){
+  worker = await Tesseract.createWorker('eng');
+  await worker.setParameters({
+    tessedit_char_whitelist: '0123456789+',
+    tessedit_pageseg_mode: '11'   // texte clairsemé
+  });
+  actif = true;
+  boucle();
+}
+
+function preparer(w, h){
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  let somme = 0;
+  for (let i = 0; i < d.length; i += 4){
+    const g = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+    d[i] = g; somme += g;
+  }
+  const moy = somme / (d.length/4);
+  const inverser = moy < 110;           // écran en mode sombre -> on inverse
+  for (let i = 0; i < d.length; i += 4){
+    let g = d[i];
+    if (inverser) g = 255 - g;
+    g = (g - (inverser ? 255 - moy : moy)) * 1.8 + 128;   // contraste
+    g = g < 0 ? 0 : g > 255 ? 255 : g;
+    d[i] = d[i+1] = d[i+2] = g;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+async function boucle(){
+  while (actif){
+    if (video.videoWidth){
+      const w = Math.min(1280, video.videoWidth);
+      const h = Math.round(w * video.videoHeight / video.videoWidth);
+      cv.width = w; cv.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      preparer(w, h);
+      try {
+        const { data } = await worker.recognize(cv);
+        traiter(data);
+      } catch (e) {}
+    } else {
+      await new Promise(r => setTimeout(r, 300));
+    }
+  }
+}
+
+/* On garde la ligne de chiffres la plus GRANDE (c'est le numéro composé),
+   et on ne la valide que si elle est lue 2 fois de suite à l'identique. */
+function traiter(data){
+  let meilleur = '', hmax = 0;
+  for (const l of (data.lines || [])){
+    const n = l.text.replace(/[^\d+]/g, '');
+    const chiffres = n.replace('+', '');
+    const h = l.bbox.y1 - l.bbox.y0;
+    if (chiffres.length >= 4 && n.length <= 18 && h > hmax){ hmax = h; meilleur = n; }
+  }
+  if (!meilleur) return;
+  if (meilleur === dernier && meilleur !== stable){
+    stable = meilleur;
+    if (historique[historique.length-1] !== stable) historique.push(stable);
+    maj();
+  }
+  dernier = meilleur;
+}
+</script>
+</body>
+</html>
