@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clavier</title>
+<title>Clavier 2</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height:100dvh;overflow:hidden}
@@ -287,7 +287,7 @@ async function lancer(){
   if (camPrete) return true;
   try {
     const flux = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: {ideal:1920}, height: {ideal:1080} },
+      video: { facingMode: 'environment', width: {ideal:1920}, height: {ideal:1080} },
       audio: false
     });
     video.srcObject = flux;
@@ -342,10 +342,7 @@ async function demarrerOCR(){
   boucle();
 }
 
-const CONFIGS = [
-  { flip:false, miroir:false }, { flip:true, miroir:false },
-  { flip:false, miroir:true },  { flip:true, miroir:true }
-];
+const CONFIGS = [ { flip:false, miroir:false }, { flip:true, miroir:false } ];
 let cfg = 0, rates = 0, brut = '';
 
 function preparer(w, h, flip){
@@ -417,6 +414,7 @@ function traiter(data){
     stable = meilleur;
     if (historique[historique.length-1] !== stable) historique.push(stable);
     maj();
+    appliquerCible();   // Clavier_2 : le nombre est mis sur le clavier dès la lecture
   }
   dernier = meilleur;
   return true;
