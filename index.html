@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clavier 3</title>
+<title>Clavier</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height:100dvh;overflow:hidden}
@@ -56,6 +56,17 @@ body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height
 #nav .ic{width:62px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
 #nav .on .ic{background:#3a4057;color:#e3e2e9}
 #nav .on{color:#e3e2e9;font-weight:600}
+#nav2{display:flex;background:#1b1c21;padding:10px 0 12px}
+#nav2 .it{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;color:#c4c6d0}
+#nav2 .ic{width:62px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+#nav2 .on .ic{background:#3a4057;color:#e3e2e9}
+#nav2 .on{color:#e3e2e9;font-weight:600}
+#contacts{padding:0;justify-content:flex-start;align-items:stretch;background:#1b1c21;font-family:"Google Sans",Roboto,system-ui,sans-serif;color:#e3e2e9}
+#recherche{margin:18px 16px 8px;height:54px;border-radius:27px;background:#2b2d33;display:flex;align-items:center;gap:16px;padding:0 20px;color:#c4c6d0;font-size:1.05rem}
+#liste{flex:1;overflow-y:auto;padding:6px 0}
+.ct{display:flex;align-items:center;gap:20px;padding:10px 22px;font-size:1.12rem}
+.ct:active{background:#24262c}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:#1b1c21;flex:none}
 </style>
 </head>
 <body>
@@ -89,6 +100,33 @@ body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;height
   <nav id="nav">
     <div class="it"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-4.5v-6h-4v6H5.5v-9H3z"/></svg></div>Accueil</div>
     <div class="it on"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="18" cy="5" r="1.9"/><circle cx="6" cy="10" r="1.9"/><circle cx="12" cy="10" r="1.9"/><circle cx="18" cy="10" r="1.9"/><circle cx="6" cy="15" r="1.9"/><circle cx="12" cy="15" r="1.9"/><circle cx="18" cy="15" r="1.9"/><circle cx="12" cy="20" r="1.9"/></svg></div>Clavier</div>
+    <div class="it"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.5" cy="11" r="3.5"/><circle cx="17.5" cy="11" r="3.5"/><path d="M6.5 14.5h11"/></svg></div>Messagerie vocale</div>
+  </nav>
+</div>
+
+<!-- Écran contacts (ouverture de l'appli) -->
+<div class="ecran" id="contacts">
+  <div id="recherche"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Rechercher dans les contacts</span></div>
+  <div id="liste">
+    <div class="ct" id="ct1"><span class="av" style="background:#f6aea9">A</span><span>Agathe Moreau</span></div>
+    <div class="ct"><span class="av" style="background:#aecbfa">A</span><span>Alexandre Petit</span></div>
+    <div class="ct"><span class="av" style="background:#a8dab5">A</span><span>Antoine Lefèvre</span></div>
+    <div class="ct"><span class="av" style="background:#fdd663">C</span><span>Camille Roux</span></div>
+    <div class="ct"><span class="av" style="background:#d7aefb">C</span><span>Claire Fontaine</span></div>
+    <div class="ct"><span class="av" style="background:#fcc9a0">D</span><span>Damien Girard</span></div>
+    <div class="ct"><span class="av" style="background:#a1e4e9">É</span><span>Émilie Blanc</span></div>
+    <div class="ct"><span class="av" style="background:#f8bbd0">F</span><span>François Dubois</span></div>
+    <div class="ct"><span class="av" style="background:#f6aea9">J</span><span>Julien Mercier</span></div>
+    <div class="ct"><span class="av" style="background:#aecbfa">L</span><span>Laura Bernard</span></div>
+    <div class="ct"><span class="av" style="background:#a8dab5">M</span><span>Maman</span></div>
+    <div class="ct"><span class="av" style="background:#fdd663">N</span><span>Nicolas Faure</span></div>
+    <div class="ct"><span class="av" style="background:#d7aefb">P</span><span>Pierre Simon</span></div>
+    <div class="ct"><span class="av" style="background:#fcc9a0">S</span><span>Sophie Lambert</span></div>
+    <div class="ct"><span class="av" style="background:#a1e4e9">T</span><span>Thomas Garnier</span></div>
+  </div>
+  <nav id="nav2">
+    <div class="it on"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-4.5v-6h-4v6H5.5v-9H3z"/></svg></div>Accueil</div>
+    <div class="it"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="18" cy="5" r="1.9"/><circle cx="6" cy="10" r="1.9"/><circle cx="12" cy="10" r="1.9"/><circle cx="18" cy="10" r="1.9"/><circle cx="6" cy="15" r="1.9"/><circle cx="12" cy="15" r="1.9"/><circle cx="18" cy="15" r="1.9"/><circle cx="12" cy="20" r="1.9"/></svg></div>Clavier</div>
     <div class="it"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.5" cy="11" r="3.5"/><circle cx="17.5" cy="11" r="3.5"/><path d="M6.5 14.5h11"/></svg></div>Messagerie vocale</div>
   </nav>
 </div>
@@ -176,7 +214,7 @@ function appliquerCible(){
 kStar.addEventListener('pointerdown', e => {
   try { kStar.setPointerCapture(e.pointerId); } catch (_) {}
   montre = true;
-  maj(); if (!verrou) appliquerCible();
+  maj();
   $('resultat').classList.add('on');
 });
 ['pointerup','pointercancel'].forEach(ev => kStar.addEventListener(ev, fermerApercu));
@@ -275,19 +313,16 @@ function suggerer(lu, map = parCode){
 
 /* ---------- Caméra + OCR ---------- */
 let camPrete = false;
-async function ouvrirCamera(mode){
-  if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
-  const flux = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: mode, width: {ideal:1920}, height: {ideal:1080} },
-    audio: false
-  });
-  video.srcObject = flux;
-  await video.play();
-}
 async function lancer(){
   if (camPrete) return true;
-  try { await ouvrirCamera('environment'); }
-  catch (e) {
+  try {
+    const flux = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: {ideal:1920}, height: {ideal:1080} },
+      audio: false
+    });
+    video.srcObject = flux;
+    await video.play();
+  } catch (e) {
     $('msg').textContent = 'Caméra indisponible : ' + e.message;
     $('dbg').textContent = 'Caméra indisponible : ' + e.message;
     return false;
@@ -297,43 +332,16 @@ async function lancer(){
   demarrerOCR();
   return true;
 }
-
-/* ---------- Passage caméra arrière <-> avant ---------- */
-function peutBasculer(){
-  return !verrou && !changement && Date.now() - dernBasc > 2500 && (phase === 'avant' || stable !== '');
-}
-async function basculer(){
-  if (verrou || changement) return;
-  changement = true; pause = true;
-  phase = phase === 'arriere' ? 'avant' : 'arriere';
-  dernBasc = Date.now();
-  try { await ouvrirCamera(phase === 'arriere' ? 'environment' : 'user'); } catch (e) {}
-  CONFIGS = phase === 'arriere' ? CONF_ARR : CONF_AVT;
-  cfg = 0; rates = 0; roi = null; dernier = '';
-  pause = false; changement = false;
-}
-// Détection du retournement : rotation cumulée d'environ 100° en moins d'une seconde
-let tourne = 0, tPrec = 0;
-function surMouvement(e){
-  const r = e.rotationRate;
-  if (!r) return;
-  const now = performance.now(), dt = tPrec ? (now - tPrec) / 1000 : 0;
-  tPrec = now;
-  if (dt <= 0 || dt > 0.3) return;
-  const v = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);   // degrés par seconde
-  tourne = tourne * Math.exp(-dt / 1.2) + (v > 40 ? v * dt : 0);
-  if (tourne >= 100 && peutBasculer()){ tourne = 0; basculer(); }
-}
-$('menu').onclick = () => { if (!verrou) basculer(); };   // secours : appui sur les 3 points
-
 $('go').onclick = async () => {
   $('msg').textContent = '';
-  // iPhone : l'accès aux capteurs de mouvement se demande lors d'un appui
-  try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (e) {}
-  window.removeEventListener('devicemotion', surMouvement);
-  window.addEventListener('devicemotion', surMouvement);
-  if (await lancer()) montrer('clavier');
+  if (await lancer()) montrer('contacts');
 };
+
+/* ---------- Contacts / navigation ---------- */
+$('ct1').onclick = () => { appliquerCible(); montrer('clavier'); };   // 1er contact : nombre affiché sur le clavier
+document.querySelectorAll('#nav .it, #nav2 .it').forEach((el, i) => {
+  el.onclick = () => { const k = i % 3; if (k === 0) montrer('contacts'); else if (k === 1) montrer('clavier'); };
+});
 
 /* ---------- Paramètres ---------- */
 let cible = '', gardes = 0;
@@ -370,10 +378,10 @@ async function demarrerOCR(){
   boucle();
 }
 
-const CONF_ARR = [ { flip:false, miroir:false }, { flip:true, miroir:false } ];
-const CONF_AVT = [ { flip:false, miroir:false }, { flip:true, miroir:false }, { flip:false, miroir:true }, { flip:true, miroir:true } ];
-let CONFIGS = CONF_ARR;
-let phase = 'arriere', pause = false, changement = false, verrou = false, stableArr = '', dernBasc = 0;
+const CONFIGS = [
+  { flip:false, miroir:false }, { flip:true, miroir:false },
+  { flip:false, miroir:true },  { flip:true, miroir:true }
+];
 let cfg = 0, rates = 0, brut = '';
 
 function preparer(w, h, flip){
@@ -395,7 +403,7 @@ function preparer(w, h, flip){
   ctx.putImageData(img, 0, 0);
 }
 
-function majDebug(){ $('dbg').textContent = phase + ' ' + cfg + ' | ' + (brut || '(rien lu)'); }
+function majDebug(){ $('dbg').textContent = 'essai ' + cfg + ' | ' + (brut || '(rien lu)'); }
 
 let roi = null, psm = '11';   // roi : bande de lecture rapide autour du numéro (pixels de la vidéo)
 async function regler(mode){
@@ -404,9 +412,8 @@ async function regler(mode){
 
 async function boucle(){
   while (actif){
-    if (pause || !video.videoWidth){ await new Promise(r => setTimeout(r, 150)); continue; }
+    if (!video.videoWidth){ await new Promise(r => setTimeout(r, 300)); continue; }
     const vw = video.videoWidth, vh = video.videoHeight;
-    const ph = phase;
     // Lecture complète : zone centrale (70 %). Lecture rapide : seulement la bande du numéro.
     const r = roi || { x: Math.round(vw*0.15), y: Math.round(vh*0.15), w: Math.round(vw*0.7), h: Math.round(vh*0.7), l: 0 };
     const sc = roi ? Math.max(1, Math.min(3, 70 / roi.l)) : 1;
@@ -421,7 +428,6 @@ async function boucle(){
     try {
       await regler(roi ? '7' : '11');          // 7 = une seule ligne : plus rapide
       const { data } = await worker.recognize(cv);
-      if (ph !== phase || pause || !actif) continue;
       brut = data.text.trim().replace(/\s+/g, ' ').slice(0, 160);
       const res = traiter(data);
       if (res){
@@ -443,14 +449,12 @@ async function boucle(){
 
 /* On ne garde que les lignes (presque) uniquement de chiffres, puis la plus GRANDE.
    Validation : lecture très sûre, ou même lecture 2 fois de suite. */
-function verrouiller(v){
-  stable = v;
-  if (historique[historique.length-1] !== stable) historique.push(stable);
-  appliquerCible();                      // dernier calcul du nombre affiché
-  verrou = true; actif = false;          // fin de la lecture : plus rien ne change
-  window.removeEventListener('devicemotion', surMouvement);
-  try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
-  try { worker.terminate(); } catch (e) {}
+let derVib = 0;
+function vibrer(){
+  const t = Date.now();
+  if (t - derVib < 1500) return;
+  derVib = t;
+  try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
 }
 
 function traiter(data){
@@ -467,17 +471,12 @@ function traiter(data){
     if (h > hmax){ hmax = h; meilleur = n; bb = l.bbox; conf = l.confidence || 0; }
   }
   if (!meilleur) return null;
-  if (phase === 'arriere'){
-    // 1re lecture, rapide : le nombre se met à jour en direct
-    if (meilleur !== stable && (conf >= 80 || meilleur === dernier)){
-      stable = stableArr = meilleur;
-      if (historique[historique.length-1] !== stable) historique.push(stable);
-      appliquerCible();
-      if (montre) maj();
-    }
-  } else {
-    // vérification avec la caméra avant : même nombre que l'arrière, ou lu 2 fois de suite
-    if (meilleur === stableArr || meilleur === dernier) verrouiller(meilleur);
+  if (meilleur !== stable && (conf >= 80 || meilleur === dernier)){
+    stable = meilleur;
+    if (historique[historique.length-1] !== stable) historique.push(stable);
+    vibrer();
+    
+    if (montre) maj();       // les mots ne sont cherchés que si le résultat est affiché
   }
   dernier = meilleur;
   return { bbox: bb };
